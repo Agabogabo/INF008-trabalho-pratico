@@ -1,0 +1,66 @@
+@startuml
+!pragma layout smetana
+
+hide circle
+hide methods
+skinparam shadowing false
+skinparam defaultFontName "Titillium Web"
+skinparam defaultFontSize 16
+skinparam classFontName "Titillium Web"
+skinparam classFontStyle bold
+skinparam classAttributeFontName "Roboto Mono"
+skinparam classAttributeFontSize 14
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F0F6FA
+skinparam classBorderColor #205477
+skinparam arrowColor #205477
+skinparam nodesep 28
+skinparam ranksep 35
+
+entity requesters {
+    **id** : BIGINT [PK]
+    --
+    display_name : VARCHAR(120)
+}
+
+entity equipment_types {
+    **id** : BIGINT [PK]
+    --
+    code : VARCHAR(32) [UQ]
+    name : VARCHAR(120)
+}
+
+entity equipment_units {
+    **id** : BIGINT [PK]
+    --
+    equipment_type_id : BIGINT [FK]
+    asset_tag : VARCHAR(40) [UQ]
+}
+
+entity reservations {
+    **id** : BIGINT [PK]
+    --
+    requester_id : BIGINT [FK]
+    equipment_unit_id : BIGINT [FK]
+    start_at : DATETIME(6)
+    end_at : DATETIME(6)
+    status : VARCHAR(16)
+}
+
+entity maintenance_blocks {
+    **id** : BIGINT [PK]
+    --
+    equipment_unit_id : BIGINT [FK]
+    reason : VARCHAR(255)
+    start_at : DATETIME(6)
+    end_at : DATETIME(6)
+}
+
+requesters -[hidden]right- equipment_units
+reservations -[hidden]right- maintenance_blocks
+
+equipment_types ||-down-o{ equipment_units
+requesters ||-down-o{ reservations
+equipment_units ||-down-o{ reservations
+equipment_units ||-down-o{ maintenance_blocks
+@enduml

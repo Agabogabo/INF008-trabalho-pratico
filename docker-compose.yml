@@ -1,0 +1,25 @@
+name: inf008-lab-reservations
+
+services:
+  mariadb:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: "${INF008_DB_ROOT_PASSWORD:-inf008_local_root}"
+      MARIADB_DATABASE: lab_reservations
+      MARIADB_USER: inf008
+      MARIADB_PASSWORD: "${INF008_DB_PASSWORD:-inf008_local}"
+      TZ: UTC
+    ports:
+      - "127.0.0.1:${INF008_DB_PORT:-3310}:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  mariadb_data:
